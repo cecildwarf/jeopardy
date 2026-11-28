@@ -1,0 +1,1 @@
+{"description":"Self-hosted Jeopardy on Cloudflare Workers + Durable Objects — presenter board for TV, phone buzzers for up to 3 teams.","devDependencies":{"wrangler":"^4.0.0"},"name":"jeopardy-cloudflare","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev"},"version":"1.0.0"}

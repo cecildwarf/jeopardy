@@ -1,0 +1,40 @@
+name = "jeopardy"
+main = "src/index.js"
+compatibility_date = "2026-11-27"
+
+# Static presenter + phone UI served from ./public.
+# NOTE (Cecil's playbook lesson): the live Worker serves public/index.html.
+# The repo-root copy (if any) is NOT what the site serves — keep them in sync,
+# or just edit public/index.html directly.
+[assets]
+directory = "./public"
+
+[[durable_objects.bindings]]
+name = "GAME_ROOM"
+class_name = "GameRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GameRoom"]
+
+# Workers AI — no API key needed. The host's "Generate" buttons call
+# env.AI.run("@cf/meta/llama-3.1-8b-instruct") server-side in src/index.js.
+# Free tier covers a family game night comfortably.
+[ai]
+binding = "AI"
+
+# D1 — the saved-games library (one table, board stored as JSON).
+# SETUP (Cecil): run this once, then paste the real database_id below:
+#   npx wrangler d1 create jeopardy-games
+#   npx wrangler d1 migrations apply jeopardy-games --local
+#   npx wrangler d1 migrations apply jeopardy-games --remote
+# The placeholder ID below is a random UUID so `wrangler dev` starts locally;
+# it is NOT a real database. Replace it with the ID from `d1 create` before
+# deploying, or the live game will have no saved-games library.
+[[d1_databases]]
+binding = "DB"
+database_name = "jeopardy-games"
+database_id = "b1010537-99f6-4534-9524-88c8ddc6bc92"
+
+[observability]
+enabled = true

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jeopardy — Presenter &amp; Buzzers</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- ============ PRESENTER VIEW (TV / projector) ============ -->
+  <section id="presenterView">
+    <header class="topbar">
+      <div class="logo">JEOPARDY<span>!</span></div>
+      <div class="top-actions">
+        <span class="status-pill"><span class="dot"></span>Live</span>
+        <button class="btn" id="btnEditBoard" type="button">✏️ Edit Board</button>
+        <button class="btn danger" id="btnResetGame" type="button">Reset Game</button>
+        <a class="btn" href="?view=play">📱 Phone view</a>
+      </div>
+    </header>
+    <main>
+      <div class="board" id="board">
+        <div class="empty-note">Loading the board…</div>
+      </div>
+      <p class="hint">Click a clue to show it on the big screen. Then arm the buzzers and let the teams fight for it.</p>
+
+      <div class="setup-card" id="setup">
+        <div style="flex:1;min-width:260px">
+          <h2>📱 Players join here</h2>
+          <p>Phones on any network open this link (or scan the code), pick one of the 3 teams, and tap the big red buzzer.</p>
+          <div class="join-url" id="joinUrl">Loading join link…</div>
+          <p style="margin-top:10px"><button class="btn" id="copyJoin" type="button">Copy join link</button></p>
+        </div>
+        <img id="qrImg" alt="QR code for the phone join link" width="132" height="132">
+      </div>
+    </main>
+  </section>
+
+  <!-- ============ PHONE / PLAYER VIEW ============ -->
+  <section id="playView" style="display:none">
+    <header class="topbar">
+      <div class="logo">JEOPARDY<span>!</span></div>
+      <div class="top-actions">
+        <span class="status-pill"><span class="dot"></span>Live</span>
+        <button class="btn" id="btnLeave" type="button">Leave team</button>
+      </div>
+    </header>
+    <div class="play-wrap">
+      <div class="join-card" id="joinCard">
+        <h2>Pick your team</h2>
+        <p>Three teams max — first come, first served. Tap a team, then join.</p>
+        <div class="team-pick" id="teamPick"></div>
+        <input class="name-input" id="teamName" maxlength="24" placeholder="Team name (optional)" autocomplete="off">
+        <p style="margin-top:14px"><button class="btn primary big" id="btnJoin" type="button" style="width:100%">Join Game</button></p>
+      </div>
+
+      <div class="buzz-card" id="buzzCard" style="display:none">
+        <h2>You're <span id="myTeamName">Team</span></h2>
+        <p id="clueLabel">Waiting for the host…</p>
+        <div id="buzzBanner"></div>
+        <button class="buzz-btn" id="buzzBtn" type="button" disabled>BUZZ!</button>
+        <div class="buzz-state" id="buzzState">Waiting for the host to pick a clue…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLUE OVERLAY (presenter) ============ -->
+  <div class="overlay hidden" id="clueOverlay">
+    <div class="clue-value" id="clueValue">$200</div>
+    <div class="clue-cat" id="clueCat">Category</div>
+    <div class="clue-q" id="clueQ"></div>
+    <div class="clue-a" id="clueA" style="display:none"></div>
+    <div class="buzzer-banner" id="buzzerBanner">Buzzers closed</div>
+    <div class="excluded-note" id="excludedNote" style="display:none"></div>
+    <div class="host-controls">
+      <button class="btn primary big" id="btnArm" type="button">🔔 Arm Buzzers</button>
+      <button class="btn big" id="btnReveal" type="button">Reveal Answer</button>
+      <button class="btn good big" id="btnCorrect" type="button">✓ Correct</button>
+      <button class="btn danger big" id="btnWrong" type="button">✗ Wrong</button>
+      <button class="btn big" id="btnReopen" type="button">↻ Reopen Buzzers</button>
+      <button class="btn big" id="btnResetBuzz" type="button">Reset Buzzers</button>
+      <button class="btn big" id="btnBack" type="button">← Back to Board</button>
+    </div>
+  </div>
+
+  <!-- ============ BOARD EDITOR (presenter settings) ============ -->
+  <div class="modal hidden" id="editorModal">
+    <div class="modal-card">
+      <h2>✏️ Edit Board</h2>
+      <p>6 categories, 5 clues each. Changes save to the game and apply to the TV and all phones. The board stays as you left it until you change it again.</p>
+
+      <div class="gen-section">
+        <h3>✨ Generate with AI</h3>
+        <p>Spin up a game on any topic in seconds. Generated boards land here as a draft — edit anything, then press <b>Save Board</b> to play it. Nothing goes live until you save.</p>
+        <div class="gen-row">
+          <input id="themeInput" maxlength="80" placeholder="Theme — e.g. Harry Potter, Space, 90s music…" autocomplete="off">
+          <button class="btn primary" id="btnGenTheme" type="button">Generate full game from theme</button>
+        </div>
+        <div class="gen-status" id="genStatus" aria-live="polite"></div>
+      </div>
+
+      <div id="editorCats"></div>
+      <div class="modal-actions">
+        <button class="btn" id="btnCloseEditor" type="button">Cancel</button>
+        <button class="btn primary" id="btnSaveBoard" type="button">Save Board</button>
+      </div>
+
+      <div class="saved-section">
+        <h3>💾 Saved Games</h3>
+        <p>Keep boards you like and bring them back later. Saving stores the board exactly as it looks in this editor right now.</p>
+        <div class="gen-row">
+          <input id="saveNameInput" maxlength="60" placeholder="Game name — e.g. Harry Potter Night" autocomplete="off">
+          <button class="btn primary" id="btnSaveGame" type="button">Save current board</button>
+          <button class="btn" id="btnSaveGameNew" type="button">Save as new</button>
+        </div>
+        <div class="gen-status" id="saveStatus" aria-live="polite"></div>
+        <div id="savedList"><p class="muted-note">Loading saved games…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score bar — pinned to the bottom on the TV and on every phone. -->
+  <div class="scorebar" id="scorebar"></div>
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    // Show the right view before the main script loads — no flash of the wrong one.
+    (function () {
+      var p = new URLSearchParams(location.search);
+      var play = p.get("view") === "play" || location.hash === "#play" || location.pathname.replace(/\/$/, "") === "/play";
+      document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("presenterView").style.display = play ? "none" : "block";
+        document.getElementById("playView").style.display = play ? "block" : "none";
+      });
+    })();
+  </script>
+  <script src="/app.js"></script>
+</body>
+</html>
